@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>モビポケ 従業員台帳 UXリデザイン</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Meiryo','Hiragino Sans',sans-serif; background: #F0F4F8; color: #1a202c; font-size: 14px; }
+
+/* ===== LAYOUT ===== */
+.shell { display: flex; height: 100vh; overflow: hidden; }
+.sidebar { width: 196px; min-width: 196px; background: #1F3864; display: flex; flex-direction: column; }
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ===== SIDEBAR ===== */
+.logo { padding: 16px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.logo-text { color: #fff; font-size: 14px; font-weight: 700; }
+.logo-sub { color: rgba(255,255,255,0.4); font-size: 10px; margin-top: 2px; }
+.nav { padding: 10px 0; flex: 1; }
+.nav-sec { color: rgba(255,255,255,0.3); font-size: 9px; font-weight: 700; letter-spacing: 1px; padding: 10px 14px 3px; }
+.nav-item { display: flex; align-items: center; gap: 7px; padding: 8px 14px; color: rgba(255,255,255,0.6); font-size: 12px; cursor: pointer; border-left: 3px solid transparent; }
+.nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+.nav-item.active { background: rgba(255,255,255,0.12); color: #fff; border-left-color: #4FC3F7; }
+.nav-badge { margin-left: auto; background: #e53e3e; color: #fff; font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 8px; }
+
+/* ===== TOPBAR ===== */
+.topbar { background: #fff; border-bottom: 1px solid #E2E8F0; padding: 0 20px; height: 50px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.page-title { font-size: 15px; font-weight: 700; color: #1F3864; }
+.breadcrumb { font-size: 11px; color: #94a3b8; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.btn { display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; border: none; transition: all .15s; }
+.btn-primary { background: #2E75B6; color: #fff; }
+.btn-primary:hover { background: #1d5f9e; }
+.btn-outline { background: #fff; color: #2E75B6; border: 1px solid #2E75B6; }
+.btn-outline:hover { background: #ebf4ff; }
+.btn-ghost { background: transparent; color: #64748b; border: 1px solid #e2e8f0; }
+.btn-ghost:hover { background: #f8fafc; }
+.btn-sm { padding: 4px 10px; font-size: 11px; }
+.avatar { width: 26px; height: 26px; border-radius: 50%; background: #2E75B6; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.user-chip { display: flex; align-items: center; gap: 5px; font-size: 12px; color: #64748b; }
+
+/* ===== CONTENT ===== */
+.content { flex: 1; overflow-y: auto; padding: 16px 20px; }
+
+/* ===== SCREEN TOGGLE ===== */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* ===== SUMMARY CARDS ===== */
+.cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 14px; }
+.card { background: #fff; border-radius: 8px; padding: 12px 14px; border: 1px solid #E2E8F0; cursor: pointer; transition: box-shadow .15s; }
+.card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+.card.danger { border-left: 4px solid #e53e3e; }
+.card.warning { border-left: 4px solid #DD6B20; }
+.card.info { border-left: 4px solid #2E75B6; }
+.card.ok { border-left: 4px solid #38A169; }
+.card-label { font-size: 10px; color: #94a3b8; font-weight: 600; margin-bottom: 5px; }
+.card-num { font-size: 26px; font-weight: 800; line-height: 1; }
+.card-num.danger { color: #e53e3e; }
+.card-num.warning { color: #DD6B20; }
+.card-num.info { color: #2E75B6; }
+.card-num.ok { color: #38A169; }
+.card-sub { font-size: 10px; color: #94a3b8; margin-top: 3px; }
+
+/* ===== ALERT BANNER ===== */
+.alert-bar { background: #FFF5F5; border: 1px solid #FED7D7; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }
+.alert-bar-body { flex: 1; }
+.alert-bar-title { font-size: 12px; font-weight: 700; color: #C53030; }
+.alert-bar-sub { font-size: 11px; color: #9B2C2C; margin-top: 1px; }
+.alert-bar-link { font-size: 11px; color: #2E75B6; font-weight: 600; cursor: pointer; white-space: nowrap; }
+
+/* ===== TABLE ===== */
+.table-box { background: #fff; border-radius: 8px; border: 1px solid #E2E8F0; overflow: hidden; }
+.table-head { padding: 12px 14px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.table-title { font-size: 13px; font-weight: 700; color: #1F3864; }
+.table-controls { display: flex; align-items: center; gap: 6px; }
+.tabs { display: flex; gap: 2px; background: #F0F4F8; border-radius: 6px; padding: 2px; }
+.tab { padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; color: #64748b; white-space: nowrap; }
+.tab.active { background: #fff; color: #2E75B6; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+.search { display: flex; align-items: center; gap: 5px; background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 5px 9px; }
+.search input { border: none; background: none; font-size: 12px; outline: none; width: 130px; }
+
+/* Bulk bar */
+.bulk { background: #1F3864; color: #fff; padding: 8px 14px; display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.bulk.hidden { display: none; }
+.bulk-btn { padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; border: none; }
+.bulk-primary { background: #4FC3F7; color: #1F3864; }
+.bulk-ghost { background: rgba(255,255,255,0.15); color: #fff; }
+.bulk-close { margin-left: auto; background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 3px 8px; border-radius: 4px; font-size: 11px; cursor: pointer; }
+
+table { width: 100%; border-collapse: collapse; }
+thead tr { background: #F8FAFC; }
+th { padding: 8px 11px; text-align: left; font-size: 10px; font-weight: 700; color: #94a3b8; letter-spacing: .4px; border-bottom: 1px solid #E2E8F0; white-space: nowrap; }
+td { padding: 10px 11px; border-bottom: 1px solid #F0F4F8; font-size: 12px; vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr.sel td { background: #EBF4FF; }
+tr.driver-row { cursor: pointer; }
+tr.driver-row:hover td { background: #F8FAFC; }
+.dname { font-weight: 600; }
+.dsub { font-size: 10px; color: #94a3b8; }
+
+/* Pills */
+.pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.p-red { background: #FFF5F5; color: #C53030; border: 1px solid #FED7D7; }
+.p-orange { background: #FFFAF0; color: #C05621; border: 1px solid #FEEBC8; }
+.p-blue { background: #EBF8FF; color: #2B6CB0; border: 1px solid #BEE3F8; }
+.p-green { background: #F0FFF4; color: #276749; border: 1px solid #C6F6D5; }
+.p-gray { background: #F7FAFC; color: #718096; border: 1px solid #E2E8F0; }
+.sbadge { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; }
+.sb-dr { background: #EBF8FF; color: #2B6CB0; }
+.sb-of { background: #F0FFF4; color: #276749; }
+.sb-lv { background: #FEFCBF; color: #975A16; }
+.chk { width: 14px; height: 14px; cursor: pointer; accent-color: #2E75B6; }
+.act-btn { padding: 4px 9px; border-radius: 4px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #CBD5E0; background: #fff; color: #2E75B6; }
+.act-btn:hover { background: #ebf4ff; }
+
+.table-foot { padding: 9px 14px; border-top: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; }
+.pager { display: flex; gap: 3px; }
+.pg { width: 26px; height: 26px; border-radius: 4px; border: 1px solid #E2E8F0; background: #fff; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pg.active { background: #2E75B6; color: #fff; border-color: #2E75B6; }
+.page-info { font-size: 11px; color: #94a3b8; }
+
+/* ===== DETAIL SCREEN ===== */
+.detail-layout { display: grid; grid-template-columns: 260px 1fr; gap: 14px; }
+
+/* Left panel */
+.driver-card { background: #fff; border-radius: 8px; border: 1px solid #E2E8F0; padding: 20px; text-align: center; }
+.driver-avatar { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg,#2E75B6,#1F3864); color: #fff; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+.driver-name-lg { font-size: 16px; font-weight: 700; }
+.driver-id { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+.driver-status { margin: 10px 0; }
+.info-list { margin-top: 12px; text-align: left; display: flex; flex-direction: column; gap: 6px; }
+.info-row { display: flex; justify-content: space-between; font-size: 11px; }
+.info-key { color: #94a3b8; }
+.info-val { font-weight: 600; }
+
+/* Alert summary */
+.alert-summary { background: #fff; border-radius: 8px; border: 1px solid #E2E8F0; padding: 14px; margin-top: 12px; }
+.as-title { font-size: 11px; font-weight: 700; color: #1F3864; margin-bottom: 8px; }
+.as-item { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #F0F4F8; font-size: 11px; }
+.as-item:last-child { border-bottom: none; }
+.as-label { color: #4a5568; }
+
+/* Right panel — tabs */
+.detail-right { display: flex; flex-direction: column; gap: 12px; }
+.dtabs { display: flex; gap: 2px; background: #fff; border: 1px solid #E2E8F0; border-radius: 8px; padding: 4px; flex-wrap: wrap; }
+.dtab { padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; color: #64748b; white-space: nowrap; }
+.dtab.active { background: #2E75B6; color: #fff; }
+.dtab-content { background: #fff; border-radius: 8px; border: 1px solid #E2E8F0; padding: 16px; }
+.dtab-panel { display: none; }
+.dtab-panel.active { display: block; }
+
+/* Section in detail */
+.sec { margin-bottom: 18px; }
+.sec:last-child { margin-bottom: 0; }
+.sec-title { font-size: 11px; font-weight: 700; color: #2E75B6; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; }
+.field-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.field-grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 8px; }
+.field { }
+.field-label { font-size: 10px; color: #94a3b8; margin-bottom: 2px; }
+.field-val { font-size: 12px; font-weight: 600; color: #1a202c; }
+.field-val.empty { color: #CBD5E0; font-weight: 400; font-style: italic; }
+
+/* History table */
+.htable { width: 100%; border-collapse: collapse; font-size: 11px; }
+.htable th { padding: 5px 8px; background: #F8FAFC; text-align: left; font-weight: 700; color: #94a3b8; border-bottom: 1px solid #E2E8F0; }
+.htable td { padding: 7px 8px; border-bottom: 1px solid #F0F4F8; vertical-align: middle; }
+.htable tr:last-child td { border-bottom: none; }
+.add-row { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; padding: 5px 10px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px dashed #CBD5E0; background: #F8FAFC; color: #2E75B6; }
+
+/* ===== EDIT MODE ===== */
+.edit-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.edit-title { font-size: 15px; font-weight: 700; color: #1F3864; }
+.edit-actions { display: flex; gap: 8px; }
+.edit-notice { background: #EBF8FF; border: 1px solid #BEE3F8; border-radius: 6px; padding: 8px 12px; font-size: 11px; color: #2B6CB0; margin-bottom: 14px; }
+
+.edit-card { background: #fff; border-radius: 8px; border: 1px solid #E2E8F0; padding: 16px; margin-bottom: 12px; }
+.edit-sec-title { font-size: 12px; font-weight: 700; color: #1F3864; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+.edit-sec-title span { font-size: 10px; background: #EBF8FF; color: #2B6CB0; padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+.frow { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 10px; }
+.frow-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 10px; }
+.frow-1 { margin-bottom: 10px; }
+.frow:last-child, .frow-2:last-child, .frow-1:last-child { margin-bottom: 0; }
+.flabel { font-size: 11px; color: #4a5568; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 4px; }
+.req { font-size: 9px; background: #e53e3e; color: #fff; padding: 1px 4px; border-radius: 3px; font-weight: 700; }
+.finput { width: 100%; padding: 7px 10px; border: 1px solid #CBD5E0; border-radius: 6px; font-size: 12px; outline: none; font-family: inherit; transition: border .15s; background: #fff; }
+.finput:focus { border-color: #2E75B6; box-shadow: 0 0 0 2px rgba(46,117,182,0.1); }
+.fdate { display: flex; gap: 4px; align-items: center; }
+.fdate select { padding: 7px 6px; border: 1px solid #CBD5E0; border-radius: 6px; font-size: 12px; outline: none; font-family: inherit; background: #fff; cursor: pointer; }
+.fdate select:focus { border-color: #2E75B6; }
+.fdate-sep { font-size: 11px; color: #94a3b8; }
+.fselect { width: 100%; padding: 7px 10px; border: 1px solid #CBD5E0; border-radius: 6px; font-size: 12px; outline: none; font-family: inherit; background: #fff; cursor: pointer; }
+.fselect:focus { border-color: #2E75B6; }
+.ftoggle { display: flex; gap: 6px; flex-wrap: wrap; }
+.ftoggle-btn { padding: 5px 12px; border-radius: 5px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid #CBD5E0; background: #fff; color: #4a5568; transition: all .15s; }
+.ftoggle-btn.on { background: #2E75B6; color: #fff; border-color: #2E75B6; }
+
+/* History edit row */
+.hist-row { background: #F8FAFC; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; position: relative; border: 1px solid #E2E8F0; }
+.hist-row-del { position: absolute; top: 8px; right: 8px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 14px; }
+.hist-row-del:hover { color: #e53e3e; }
+
+/* Alert highlight in edit */
+.alert-edit-box { background: #FFFAF0; border: 1px solid #FEEBC8; border-radius: 6px; padding: 10px 12px; margin-top: 8px; }
+.alert-edit-label { font-size: 10px; font-weight: 700; color: #C05621; margin-bottom: 4px; }
+
+/* Back link */
+.back-link { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #2E75B6; cursor: pointer; margin-bottom: 14px; font-weight: 600; }
+.back-link:hover { text-decoration: underline; }
+
+/* Comparison callout */
+.dtab-admin { border: 1px dashed #CBD5E0 !important; color: #94a3b8 !important; font-size: 11px; }
+.dtab-admin.active { background: #1F3864 !important; color: #fff !important; border-color: #1F3864 !important; }
+.dtab-admin::before { content: ''; }
+.compare-box { background: #F0FFF4; border: 1px solid #C6F6D5; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; }
+.compare-title { font-size: 11px; font-weight: 700; color: #276749; margin-bottom: 6px; }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.compare-side { font-size: 10px; }
+.compare-side-title { font-weight: 700; color: #4a5568; margin-bottom: 3px; }
+.compare-item { color: #4a5568; padding: 2px 0; display: flex; align-items: flex-start; gap: 4px; }
+.compare-item::before { content: '✓'; color: #38A169; font-weight: 700; flex-shrink: 0; }
+.compare-bad { }
+.compare-bad::before { content: '✗'; color: #e53e3e; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="logo">
+    <div class="logo-text">📦 モビポケ</div>
+    <div class="logo-sub">東京バス株式会社</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-sec">メイン</div>
+    <div class="nav-item"><span>🏠</span>ホーム</div>
+    <div class="nav-item active"><span>👥</span>従業員台帳<span class="nav-badge">8</span></div>
+    <div class="nav-item"><span>📚</span>教育管理</div>
+    <div class="nav-item"><span>🚌</span>運行管理</div>
+    <div class="nav-sec">設定</div>
+    <div class="nav-item"><span>⚙️</span>設定</div>
+    <div class="nav-item"><span>🔔</span>通知設定</div>
+  </nav>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="page-title" id="topTitle">従業員台帳</div>
+        <div class="breadcrumb" id="topCrumb">ホーム › 従業員台帳</div>
+      </div>
+    </div>
+    <div class="topbar-right" id="topbarRight">
+      <button class="btn btn-outline btn-sm">⬆ CSVインポート</button>
+      <button class="btn btn-primary btn-sm">＋ 新規登録</button>
+      <div class="user-chip"><div class="avatar">堀</div>堀内さん</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== SCREEN 1: LIST ===== -->
+    <div class="screen active" id="screen-list">
+
+      <!-- UX改善比較 -->
+      <div class="compare-box">
+        <div class="compare-title">💡 UXリデザインのポイント ― 現状との比較</div>
+        <div class="compare-grid">
+          <div class="compare-side">
+            <div class="compare-side-title">🔴 現状の課題</div>
+            <div class="compare-item compare-bad">一覧にアラート情報がなく、誰が期限切れかわからない</div>
+            <div class="compare-item compare-bad">検索がフォーム入力式で絞り込みに複数ステップ</div>
+            <div class="compare-item compare-bad">一覧から編集画面に飛ぶだけで、状況確認できない</div>
+            <div class="compare-item compare-bad">複数人まとめて操作できない</div>
+          </div>
+          <div class="compare-side">
+            <div class="compare-side-title">🟢 リデザイン後</div>
+            <div class="compare-item">カードで超過・期限近い件数が即わかる</div>
+            <div class="compare-item">タブ1クリックで絞り込み完了</div>
+            <div class="compare-item">一覧→閲覧モード詳細→必要な箇所だけ編集 の3段階</div>
+            <div class="compare-item">チェックで複数選択→一括操作</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert bar -->
+      <div class="alert-bar">
+        <div style="font-size:16px">🚨</div>
+        <div class="alert-bar-body">
+          <div class="alert-bar-title">期限超過のアラートが3件あります</div>
+          <div class="alert-bar-sub">山田 太郎（健康診断）、鈴木 一郎（免許証）、田中 花子（適性診断）— 早急な対応が必要です</div>
+        </div>
+        <div class="alert-bar-link" onclick="setListFilter('overdue')">該当者を表示 →</div>
+      </div>
+
+      <!-- Cards -->
+      <div class="cards">
+        <div class="card danger" onclick="setListFilter('overdue')"><div class="card-label">⚠ 期限超過</div><div class="card-num danger">3</div><div class="card-sub">今すぐ対応</div></div>
+        <div class="card warning" onclick="setListFilter('soon')"><div class="card-label">🔔 30日以内</div><div class="card-num warning">5</div><div class="card-sub">早めに手配を</div></div>
+        <div class="card info" onclick="setListFilter('all')"><div class="card-label">👥 総ドライバー</div><div class="card-num info">42</div><div class="card-sub">在籍中</div></div>
+        <div class="card ok" onclick="setListFilter('ok')"><div class="card-label">✅ 問題なし</div><div class="card-num ok">34</div><div class="card-sub">全項目クリア</div></div>
+      </div>
+
+      <!-- Table -->
+      <div class="table-box">
+        <div class="table-head">
+          <div class="table-title">ドライバー一覧</div>
+          <div class="table-controls">
+            <div class="tabs" id="listTabs">
+              <div class="tab active" data-f="all" onclick="setListFilter('all')">すべて</div>
+              <div class="tab" data-f="overdue" onclick="setListFilter('overdue')">超過 <b style="color:#e53e3e">3</b></div>
+              <div class="tab" data-f="soon" onclick="setListFilter('soon')">30日以内 <b style="color:#DD6B20">5</b></div>
+              <div class="tab" data-f="ok" onclick="setListFilter('ok')">問題なし</div>
+            </div>
+            <div class="search"><span style="font-size:11px">🔍</span><input type="text" placeholder="名前・社員番号" oninput="renderList()"></div>
+          </div>
+        </div>
+        <div class="bulk hidden" id="bulkBar">
+          <b id="bulkCnt">0名</b>を選択中
+          <button class="bulk-btn bulk-primary" onclick="alert('健康診断をまとめて記録します')">🏥 健康診断をまとめて記録</button>
+          <button class="bulk-btn bulk-ghost" onclick="alert('適性診断をまとめて記録します')">📋 適性診断をまとめて記録</button>
+          <button class="bulk-btn bulk-ghost" onclick="alert('対応済みにします')">✅ 対応済み</button>
+          <button class="bulk-close" onclick="clearSel()">✕</button>
+        </div>
+        <table>
+          <thead><tr>
+            <th style="width:32px"><input type="checkbox" class="chk" id="chkAll" onchange="toggleAll(this)"></th>
+            <th>ドライバー</th><th>状態</th><th>アラート</th><th>健康診断</th><th>適性診断</th><th>免許証</th><th></th>
+          </tr></thead>
+          <tbody id="listTbody"></tbody>
+        </table>
+        <div class="table-foot">
+          <div class="page-info" id="listPageInfo"></div>
+          <div class="pager"><button class="pg">‹</button><button class="pg active">1</button><button class="pg">2</button><button class="pg">3</button><button class="pg">›</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCREEN 2: DETAIL ===== -->
+    <div class="screen" id="screen-detail">
+      <div class="back-link" onclick="showList()">← ドライバー一覧に戻る</div>
+      <div class="detail-layout">
+        <!-- Left -->
+        <div>
+          <div class="driver-card">
+            <div class="driver-avatar" id="detAvatar">山</div>
+            <div class="driver-name-lg" id="detName">山田 太郎</div>
+            <div class="driver-id" id="detId">D-001 | 東京バス株式会社</div>
+            <div class="driver-status" style="margin-top:8px" id="detStatus"></div>
+            <div class="info-list">
+              <div class="info-row"><span class="info-key">生年月日</span><span class="info-val" id="detBirth">1978/04/12</span></div>
+              <div class="info-row"><span class="info-key">入社日</span><span class="info-val" id="detJoin">2010/06/01</span></div>
+              <div class="info-row"><span class="info-key">雇用形態</span><span class="info-val" id="detEmp">正社員</span></div>
+              <div class="info-row"><span class="info-key">深夜業務</span><span class="info-val" id="detNight">あり（6ヶ月毎）</span></div>
+            </div>
+            <button class="btn btn-primary btn-sm" style="width:100%;margin-top:14px" onclick="showEdit()">✏ このドライバーを編集</button>
+          </div>
+
+          <div class="alert-summary">
+            <div class="as-title">🔔 アラート状況</div>
+            <div id="detAlerts"></div>
+          </div>
+        </div>
+
+        <!-- Right -->
+        <div class="detail-right">
+          <div class="dtabs" id="dtabs">
+            <div class="dtab active" data-p="p-health" onclick="switchDTab(this)">🏥 健診・診断</div>
+            <div class="dtab" data-p="p-license" onclick="switchDTab(this)">🪪 免許・資格</div>
+            <div class="dtab" data-p="p-employ" onclick="switchDTab(this)">📋 入社・選任</div>
+            <div class="dtab" data-p="p-history" onclick="switchDTab(this)">📖 違反・事故歴</div>
+            <div class="dtab" data-p="p-basic" onclick="switchDTab(this)">👤 基本情報</div>
+            <div class="dtab dtab-admin" data-p="p-system" onclick="switchDTab(this)" title="管理者のみ表示">⚙ システム設定</div>
+          </div>
+          <div class="dtab-content">
+
+            <!-- 健診・診断 -->
+            <div class="dtab-panel active" id="p-health">
+              <div class="sec">
+                <div class="sec-title">健康診断 <button class="act-btn" onclick="showEdit()">+ 記録を追加</button></div>
+                <table class="htable">
+                  <thead><tr><th>受診日</th><th>結果</th><th>所見</th><th>次回期限</th><th>状況</th></tr></thead>
+                  <tbody>
+                    <tr><td>2024/03/15</td><td>異常なし</td><td>－</td><td>2025/03/15</td><td><span class="pill p-red">超過中</span></td></tr>
+                    <tr><td>2023/03/10</td><td>要経過観察</td><td>血圧やや高め</td><td>2024/03/10</td><td><span class="pill p-gray">完了</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="sec">
+                <div class="sec-title">適性診断 <button class="act-btn" onclick="showEdit()">+ 記録を追加</button></div>
+                <table class="htable">
+                  <thead><tr><th>受診日</th><th>種別</th><th>結果</th><th>所見</th><th>次回期限</th><th>状況</th></tr></thead>
+                  <tbody>
+                    <tr><td>2022/06/20</td><td>定期</td><td>良好</td><td>－</td><td>2025/06/20</td><td><span class="pill p-green">問題なし</span></td></tr>
+                    <tr><td>2019/04/01</td><td>初任</td><td>良好</td><td>－</td><td>－</td><td><span class="pill p-gray">完了</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 免許・資格 -->
+            <div class="dtab-panel" id="p-license">
+              <div class="sec">
+                <div class="sec-title">運転免許証</div>
+                <div class="field-grid">
+                  <div class="field"><div class="field-label">免許証番号</div><div class="field-val">123456789012</div></div>
+                  <div class="field"><div class="field-label">有効期限</div><div class="field-val" style="color:#2B6CB0">2026/08/20 <span class="pill p-blue" style="margin-left:4px">65日後</span></div></div>
+                  <div class="field"><div class="field-label">交付年月日</div><div class="field-val">2020/08/20</div></div>
+                </div>
+                <div style="margin-top:10px"><div class="field-label">保有免許種別</div>
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">
+                    <span class="pill p-blue">大型二種</span><span class="pill p-gray">普通</span>
+                  </div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="sec-title">取得年月日</div>
+                <div class="field-grid">
+                  <div class="field"><div class="field-label">大型二種</div><div class="field-val">2010/06/15</div></div>
+                  <div class="field"><div class="field-label">普通</div><div class="field-val">1998/04/01</div></div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="sec-title">資格・特別教育</div>
+                <div style="display:flex;gap:4px;flex-wrap:wrap">
+                  <span class="pill p-blue">運行管理者</span><span class="pill p-gray">初任運転者講習 済</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 入社・選任 -->
+            <div class="dtab-panel" id="p-employ">
+              <div class="sec">
+                <div class="sec-title">入社・選任情報</div>
+                <div class="field-grid">
+                  <div class="field"><div class="field-label">入社日</div><div class="field-val">2010/06/01</div></div>
+                  <div class="field"><div class="field-label">貸切選任日</div><div class="field-val">2010/07/01</div></div>
+                  <div class="field"><div class="field-label">乗合選任日</div><div class="field-val">2011/04/01</div></div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="sec-title">従事状態履歴 <button class="act-btn" onclick="showEdit()">+ 追加</button></div>
+                <table class="htable">
+                  <thead><tr><th>開始日</th><th>状態</th><th>備考</th></tr></thead>
+                  <tbody>
+                    <tr><td>2024/01/01</td><td><span class="sbadge sb-dr">乗務中</span></td><td>－</td></tr>
+                    <tr><td>2023/06/01</td><td><span class="sbadge sb-lv">休職</span></td><td>腰痛療養</td></tr>
+                    <tr><td>2010/06/01</td><td><span class="sbadge sb-dr">乗務中</span></td><td>入社</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 違反・事故歴 -->
+            <div class="dtab-panel" id="p-history">
+              <div class="sec">
+                <div class="sec-title">違反歴 <button class="act-btn" onclick="showEdit()">+ 追加</button></div>
+                <table class="htable">
+                  <thead><tr><th>発生日</th><th>違反内容</th><th>点数</th></tr></thead>
+                  <tbody>
+                    <tr><td colspan="3" style="color:#94a3b8;text-align:center;padding:12px">記録なし</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="sec">
+                <div class="sec-title">自動車事故歴 <button class="act-btn" onclick="showEdit()">+ 追加</button></div>
+                <table class="htable">
+                  <thead><tr><th>発生日</th><th>登録番号</th><th>事故種類</th><th>加害/被害</th><th>特定診断</th></tr></thead>
+                  <tbody>
+                    <tr><td colspan="5" style="color:#94a3b8;text-align:center;padding:12px">記録なし</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 基本情報 -->
+            <div class="dtab-panel" id="p-basic">
+              <div class="sec">
+                <div class="sec-title">基本情報</div>
+                <div class="field-grid">
+                  <div class="field"><div class="field-label">氏名</div><div class="field-val">山田 太郎</div></div>
+                  <div class="field"><div class="field-label">氏名（カナ）</div><div class="field-val">ヤマダ タロウ</div></div>
+                  <div class="field"><div class="field-label">社員番号</div><div class="field-val">D-001</div></div>
+                  <div class="field"><div class="field-label">性別</div><div class="field-val">男性</div></div>
+                  <div class="field"><div class="field-label">生年月日</div><div class="field-val">1978/04/12</div></div>
+                  <div class="field"><div class="field-label">血液型</div><div class="field-val">A型</div></div>
+                </div>
+              </div>
+              <div class="sec">
+                <div class="sec-title">連絡先</div>
+                <div class="field-grid">
+                  <div class="field"><div class="field-label">電話番号（社用）</div><div class="field-val">090-XXXX-XXXX</div></div>
+                  <div class="field"><div class="field-label">メールアドレス</div><div class="field-val">yamada@example.com</div></div>
+                  <div class="field"><div class="field-label">現住所</div><div class="field-val">東京都新宿区…</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- システム設定（管理者のみ） -->
+            <div class="dtab-panel" id="p-system">
+              <!-- 管理者バッジ -->
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:8px 12px;background:#F0FFF4;border:1px solid #C6F6D5;border-radius:6px;">
+                <span style="font-size:13px">🔐</span>
+                <span style="font-size:11px;color:#276749;font-weight:600;">このタブは管理者権限を持つユーザーのみ表示・編集できます。運行管理者（兼任）には今後表示しないことを推奨します。</span>
+              </div>
+
+              <div class="sec">
+                <div class="sec-title">ログイン情報</div>
+                <div class="field-grid-2">
+                  <div class="field">
+                    <div class="field-label">ログインID</div>
+                    <div class="field-val">yamada01</div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">パスワード</div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:2px;">
+                      <span class="field-val" style="color:#94a3b8;font-weight:400;font-style:italic;">••••••••</span>
+                      <button class="act-btn" onclick="alert('山田 太郎 のメールアドレス（yamada@example.com）にパスワードリセットメールを送信しました')">📧 リセットメールを送る</button>
+                    </div>
+                    <div style="font-size:10px;color:#94a3b8;margin-top:4px;">※ パスワードの直接変更はできません。リセットメールをドライバーに送信してください。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sec">
+                <div class="sec-title">権限・所属</div>
+                <div class="field-grid">
+                  <div class="field">
+                    <div class="field-label">権限</div>
+                    <div style="margin-top:4px;">
+                      <span class="pill p-blue">ドライバー</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">所属営業所</div>
+                    <div class="field-val">東京バス株式会社 ／ 新宿営業所</div>
+                  </div>
+                  <div class="field">
+                    <div class="field-label">アカウント状態</div>
+                    <div style="margin-top:4px;"><span class="pill p-green">✅ 有効</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sec">
+                <div class="sec-title">操作ログ（直近）</div>
+                <table class="htable">
+                  <thead><tr><th>日時</th><th>操作内容</th><th>実行者</th></tr></thead>
+                  <tbody>
+                    <tr><td>2026/06/10 09:12</td><td>ログイン</td><td>本人</td></tr>
+                    <tr><td>2026/05/28 14:33</td><td>パスワード変更</td><td>管理者 堀内</td></tr>
+                    <tr><td>2026/04/01 08:55</td><td>所属営業所 変更（渋谷→新宿）</td><td>管理者 堀内</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="margin-top:14px;padding:10px 12px;background:#FFF5F5;border:1px solid #FED7D7;border-radius:6px;">
+                <div style="font-size:11px;font-weight:700;color:#C53030;margin-bottom:6px;">⚠ 危険な操作</div>
+                <div style="display:flex;gap:8px;">
+                  <button class="btn btn-ghost btn-sm" style="color:#C53030;border-color:#FED7D7;" onclick="alert('アカウントを停止します。この操作はいつでも取り消せます。')">🚫 アカウントを停止する</button>
+                </div>
+                <div style="font-size:10px;color:#94a3b8;margin-top:6px;">停止するとドライバーはモビポケにログインできなくなります。台帳データは保持されます。</div>
+              </div>
+            </div>
+
+          </div><!-- dtab-content -->
+        </div><!-- detail-right -->
+      </div><!-- detail-layout -->
+    </div>
+
+    <!-- ===== SCREEN 3: EDIT ===== -->
+    <div class="screen" id="screen-edit">
+      <div class="back-link" onclick="showDetail()">← 山田 太郎 の詳細に戻る</div>
+      <div class="edit-top">
+        <div class="edit-title">✏ 山田 太郎 ― 記録を編集</div>
+        <div class="edit-actions">
+          <button class="btn btn-ghost" onclick="showDetail()">キャンセル</button>
+          <button class="btn btn-primary" onclick="alert('保存しました！');showDetail()">💾 保存する</button>
+        </div>
+      </div>
+      <div class="edit-notice">💡 アラートが発生している項目をオレンジ色でハイライトしています。優先的に入力してください。</div>
+
+      <!-- 健康診断（アラートあり） -->
+      <div class="edit-card" style="border-left:4px solid #DD6B20">
+        <div class="edit-sec-title">🏥 健康診断の受診状況 <span style="background:#FFFAF0;color:#C05621">⚠ 超過中</span></div>
+        <div class="hist-row" style="border-color:#FEEBC8;background:#FFFAF0">
+          <div style="font-size:10px;font-weight:700;color:#C05621;margin-bottom:8px">最新の受診記録（更新が必要です）</div>
+          <div class="frow">
+            <div><div class="flabel">受診日 <span class="req">必須</span></div>
+              <div class="fdate"><select><option>2024</option><option>2025</option><option selected>2026</option></select><span class="fdate-sep">年</span><select><option selected>3</option><option>6</option></select><span class="fdate-sep">月</span><select><option selected>15</option></select><span class="fdate-sep">日</span></div>
+            </div>
+            <div><div class="flabel">受診結果</div>
+              <select class="fselect"><option>異常なし</option><option>要経過観察</option><option>要治療</option></select>
+            </div>
+            <div><div class="flabel">所見</div><input class="finput" type="text" placeholder="所見があれば入力"></div>
+          </div>
+          <div class="alert-edit-box">
+            <div class="alert-edit-label">🔔 この記録を保存すると、次回期限（2027/03/15）のアラートが自動設定されます</div>
+            <div style="font-size:10px;color:#4a5568">深夜業務フラグ：あり → 6ヶ月後（2026/09/15）にも自動アラートが設定されます</div>
+          </div>
+        </div>
+        <button class="add-row">＋ 過去の受診記録を追加</button>
+      </div>
+
+      <!-- 適性診断 -->
+      <div class="edit-card">
+        <div class="edit-sec-title">📋 適性診断の受診状況</div>
+        <div class="hist-row">
+          <div class="frow">
+            <div><div class="flabel">受診日</div>
+              <div class="fdate"><select><option>2024</option><option selected>2025</option></select><span class="fdate-sep">年</span><select><option>6</option><option selected>7</option></select><span class="fdate-sep">月</span><select><option selected>10</option></select><span class="fdate-sep">日</span></div>
+            </div>
+            <div><div class="flabel">種別</div>
+              <select class="fselect"><option>定期</option><option selected>初任</option><option>適齢</option><option>特定Ⅰ</option><option>特定Ⅱ</option></select>
+            </div>
+            <div><div class="flabel">受診機関</div><input class="finput" type="text" placeholder="NASVA等"></div>
+          </div>
+          <div class="frow-2">
+            <div><div class="flabel">結果</div><select class="fselect"><option selected>良好</option><option>普通</option><option>要注意</option></select></div>
+            <div><div class="flabel">所見</div><input class="finput" type="text" placeholder="所見があれば入力"></div>
+          </div>
+          <button class="hist-row-del" onclick="this.parentElement.remove()">✕</button>
+        </div>
+        <button class="add-row">＋ 受診記録を追加</button>
+      </div>
+
+      <!-- 免許証 -->
+      <div class="edit-card">
+        <div class="edit-sec-title">🪪 運転免許証</div>
+        <div class="frow">
+          <div><div class="flabel">免許証番号</div><input class="finput" type="text" value="123456789012"></div>
+          <div><div class="flabel">有効期限 <span class="req">必須</span></div>
+            <div class="fdate"><select><option selected>2026</option><option>2027</option></select><span class="fdate-sep">年</span><select><option>7</option><option selected>8</option></select><span class="fdate-sep">月</span><select><option>19</option><option selected>20</option></select><span class="fdate-sep">日</span></div>
+          </div>
+          <div><div class="flabel">交付年月日</div>
+            <div class="fdate"><select><option selected>2020</option></select><span class="fdate-sep">年</span><select><option>7</option><option selected>8</option></select><span class="fdate-sep">月</span><select><option selected>20</option></select><span class="fdate-sep">日</span></div>
+          </div>
+        </div>
+        <div class="frow-1"><div class="flabel">免許の種類</div>
+          <div class="ftoggle">
+            <div class="ftoggle-btn">普通</div><div class="ftoggle-btn">準中型</div><div class="ftoggle-btn">中型</div>
+            <div class="ftoggle-btn on">大型</div><div class="ftoggle-btn">大型2種 <span style="font-size:9px;color:#38A169">✓</span></div><div class="ftoggle-btn">大型特殊</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 従事状態 -->
+      <div class="edit-card">
+        <div class="edit-sec-title">👤 従事状態</div>
+        <div class="hist-row">
+          <div class="frow-2">
+            <div><div class="flabel">開始日</div>
+              <div class="fdate"><select><option selected>2024</option></select><span class="fdate-sep">年</span><select><option selected>1</option></select><span class="fdate-sep">月</span><select><option selected>1</option></select><span class="fdate-sep">日</span></div>
+            </div>
+            <div><div class="flabel">従事状態</div>
+              <div class="ftoggle"><div class="ftoggle-btn on">乗務中</div><div class="ftoggle-btn">事務職</div><div class="ftoggle-btn">休職</div></div>
+            </div>
+          </div>
+          <button class="hist-row-del">✕</button>
+        </div>
+        <button class="add-row">＋ 履歴を追加</button>
+      </div>
+
+      <!-- 保存ボタン（下部にも） -->
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;padding-bottom:20px">
+        <button class="btn btn-ghost" onclick="showDetail()">キャンセル</button>
+        <button class="btn btn-primary" onclick="alert('保存しました！');showDetail()">💾 保存する</button>
+      </div>
+    </div>
+
+  </div><!-- content -->
+</div><!-- main -->
+</div><!-- shell -->
+
+<script>
+const drivers = [
+  {id:1,name:"山田 太郎",num:"D-001",status:"driver",health:{l:"超過 2ヶ月",t:"red"},apt:{l:"2025/03/15",t:"green"},lic:{l:"2026/08/20",t:"blue"},at:"overdue"},
+  {id:2,name:"鈴木 一郎",num:"D-002",status:"driver",health:{l:"2026/05/10",t:"green"},apt:{l:"2025/11/30",t:"green"},lic:{l:"超過 1ヶ月",t:"red"},at:"overdue"},
+  {id:3,name:"田中 花子",num:"D-003",status:"office",health:{l:"2026/09/01",t:"green"},apt:{l:"超過 3週間",t:"red"},lic:{l:"2027/01/10",t:"blue"},at:"overdue"},
+  {id:4,name:"佐藤 健二",num:"D-004",status:"driver",health:{l:"23日後",t:"orange"},apt:{l:"2026/04/20",t:"green"},lic:{l:"2026/12/01",t:"blue"},at:"soon"},
+  {id:5,name:"高橋 美穂",num:"D-005",status:"driver",health:{l:"28日後",t:"orange"},apt:{l:"18日後",t:"orange"},lic:{l:"2028/03/15",t:"green"},at:"soon"},
+  {id:6,name:"渡辺 正雄",num:"D-006",status:"leave",health:{l:"2026/07/22",t:"green"},apt:{l:"2026/06/30",t:"blue"},lic:{l:"2027/05/10",t:"green"},at:"ok"},
+  {id:7,name:"伊藤 裕子",num:"D-007",status:"driver",health:{l:"2026/11/01",t:"green"},apt:{l:"2026/08/14",t:"green"},lic:{l:"2026/09/30",t:"blue"},at:"ok"},
+  {id:8,name:"中村 大輔",num:"D-008",status:"driver",health:{l:"2026/10/15",t:"green"},apt:{l:"2026/10/01",t:"green"},lic:{l:"2026/10/20",t:"blue"},at:"ok"},
+];
+const sm = {driver:{l:"乗務中",c:"sb-dr"},office:{l:"事務職",c:"sb-of"},leave:{l:"休職中",c:"sb-lv"}};
+const pc = {red:"p-red",orange:"p-orange",blue:"p-blue",green:"p-green"};
+let sel = new Set(), curFilter = "all";
+
+function alertSum(d){
+  const all=[d.health,d.apt,d.lic], r=all.filter(i=>i.t==="red").length, o=all.filter(i=>i.t==="orange").length;
+  if(r) return `<span class="pill p-red">🚨 超過 ${r}件</span>`;
+  if(o) return `<span class="pill p-orange">🔔 期限近 ${o}件</span>`;
+  return `<span class="pill p-green">✅ 問題なし</span>`;
+}
+
+function getFiltered(){
+  let list = curFilter==="all" ? drivers : drivers.filter(d=>d.at===curFilter);
+  const q = document.querySelector(".search input").value.trim();
+  if(q) list = list.filter(d=>d.name.includes(q)||d.num.includes(q));
+  return list;
+}
+
+function renderList(){
+  const list = getFiltered();
+  document.getElementById("listPageInfo").textContent = `${drivers.length}名中 ${list.length}名を表示`;
+  document.getElementById("listTbody").innerHTML = list.map(d=>`
+    <tr class="driver-row${sel.has(d.id)?" sel":""}" id="dr-${d.id}">
+      <td><input type="checkbox" class="chk" ${sel.has(d.id)?"checked":""} onchange="toggleRow(${d.id},this)" onclick="event.stopPropagation()"></td>
+      <td onclick="showDetail(${d.id})"><div class="dname">${d.name}</div><div class="dsub">${d.num}</div></td>
+      <td onclick="showDetail(${d.id})"><span class="sbadge ${sm[d.status].c}">${sm[d.status].l}</span></td>
+      <td onclick="showDetail(${d.id})">${alertSum(d)}</td>
+      <td onclick="showDetail(${d.id})"><span class="pill ${pc[d.health.t]}">${d.health.l}</span></td>
+      <td onclick="showDetail(${d.id})"><span class="pill ${pc[d.apt.t]}">${d.apt.l}</span></td>
+      <td onclick="showDetail(${d.id})"><span class="pill ${pc[d.lic.t]}">${d.lic.l}</span></td>
+      <td><button class="act-btn" onclick="showDetail(${d.id})">詳細 →</button></td>
+    </tr>`).join("");
+}
+
+function setListFilter(f){
+  curFilter=f;
+  document.querySelectorAll("#listTabs .tab").forEach(t=>t.classList.toggle("active",t.dataset.f===f));
+  renderList();
+}
+function toggleRow(id,cb){ cb.checked?sel.add(id):sel.delete(id); updateBulk(); renderList(); }
+function toggleAll(cb){ getFiltered().forEach(d=>cb.checked?sel.add(d.id):sel.delete(d.id)); updateBulk(); renderList(); }
+function clearSel(){ sel.clear(); document.getElementById("chkAll").checked=false; updateBulk(); renderList(); }
+function updateBulk(){
+  const b=document.getElementById("bulkBar"); b.classList.toggle("hidden",sel.size===0);
+  document.getElementById("bulkCnt").textContent=sel.size+"名";
+}
+
+function showList(){ setScreen("list"); document.getElementById("topTitle").textContent="従業員台帳"; document.getElementById("topCrumb").textContent="ホーム › 従業員台帳"; }
+function showDetail(id){
+  setScreen("detail");
+  document.getElementById("topTitle").textContent="山田 太郎";
+  document.getElementById("topCrumb").textContent="従業員台帳 › 山田 太郎";
+  document.getElementById("detAlerts").innerHTML = `
+    <div class="as-item"><span class="as-label">🏥 健康診断</span><span class="pill p-red">超過中</span></div>
+    <div class="as-item"><span class="as-label">📋 適性診断</span><span class="pill p-green">問題なし</span></div>
+    <div class="as-item"><span class="as-label">🪪 免許証有効期限</span><span class="pill p-blue">65日後</span></div>
+    <div class="as-item"><span class="as-label">👤 従事状態</span><span class="pill p-green">乗務中</span></div>`;
+}
+function showEdit(){ setScreen("edit"); document.getElementById("topTitle").textContent="山田 太郎 ― 編集"; document.getElementById("topCrumb").textContent="従業員台帳 › 山田 太郎 › 編集"; }
+
+function setScreen(name){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById("screen-"+name).classList.add("active");
+}
+
+function switchDTab(el){
+  document.querySelectorAll(".dtab").forEach(t=>t.classList.remove("active"));
+  document.querySelectorAll(".dtab-panel").forEach(p=>p.classList.remove("active"));
+  el.classList.add("active");
+  document.getElementById(el.dataset.p).classList.add("active");
+}
+
+// toggle buttons in edit
+document.querySelectorAll(".ftoggle-btn").forEach(b=>{
+  b.addEventListener("click",()=>b.classList.toggle("on"));
+});
+
+renderList();
+</script>
+</body>
+</html>
